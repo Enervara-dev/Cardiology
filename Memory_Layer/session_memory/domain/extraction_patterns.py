@@ -19,84 +19,352 @@ import re
 
 # ── Clinical entity patterns ──────────────────────────────────────────────────
 
+# ── Clinical entity patterns ──────────────────────────────────────────────────
+
 SYMPTOM_PATTERNS: dict[str, list[str]] = {
-    "fever":              [r"\bfever\b", r"\bhigh temperature\b", r"\btemperature\b"],
-    "chills":             [r"\bchill(s|ing)?\b", r"\bshiver(ing)?\b"],
-    "sore_throat":        [r"\bsore throat\b", r"\bthroat pain\b", r"\bthroat ache\b"],
-    "cough":              [r"\bcough(ing)?\b"],
-    "shortness_of_breath":[r"\bshortness of breath\b", r"\bbreathing difficult\b", r"\bcan'?t breathe\b",
-                           r"\bbreathless(ness)?\b", r"\bout of breath\b", r"\bdyspn\w*\b"],
-    "chest_pain":         [r"\bchest pain\b", r"\bchest tightness\b", r"\bchest heaviness\b", r"\btight chest\b"],
-    "headache":           [r"\bheadache\b", r"\bhead pain\b"],
-    "fatigue":            [r"\bfatigue\b", r"\btired\b", r"\bexhausted\b"],
-    "nausea":             [r"\bnausea\b", r"\bfeeling sick\b"],
-    "dizziness":          [r"\bdizzy\b", r"\bdizziness\b"],
-    # ── Respiratory-specific (pulmonology) ──
-    "wheezing":           [r"\bwheez(e|es|ing|y)\b"],
-    "haemoptysis":        [r"\bcough(ing)? up blood\b", r"\bcoughing blood\b",
-                           r"\bblood in (the )?(sputum|phlegm|mucus)\b",
-                           r"\b(haemoptysis|hemoptysis)\b", r"\bspitting blood\b"],
-    "cyanosis":           [r"\b(blue|bluish|grey|gray|purple) (lips?|fingers?|fingertips?|face|skin|nails?)\b",
-                           r"\blips? (are )?(turning )?(blue|bluish)\b"],
-    "tachypnea":          [r"\b(fast|rapid|quick) breathing\b", r"\bbreathing (fast|rapidly|quickly)\b",
-                           r"\btachypn\w*\b"],
-    "sputum":             [r"\b(sputum|phlegm|mucus|catarrh)\b"],
-    "nasal_congestion":   [r"\b(blocked|stuffy|congested|runny) nose\b", r"\bnasal congestion\b",
-                           r"\bnose (is )?(blocked|stuffy|running|runny)\b"],
-    "sinus":              [r"\bsinus(es|itis)?\b"],
-    "sneezing":           [r"\bsneez(e|es|ing)\b"],
-    "hoarseness":         [r"\bhoarse(ness)?\b", r"\blost my voice\b"],
-    "night_sweats":       [r"\bnight sweats?\b"],
-    "confusion":          [r"\bconfus(ed|ion)\b", r"\bdisorient\w+\b"],
-    "syncope":            [r"\bfaint(ed|ing)?\b", r"\bpassed out\b", r"\bblack(ed)? out\b",
-                           r"\bcollaps(e|ed)\b", r"\blost consciousness\b"],
-    "severe_weakness":    [r"\b(severe|extreme) weakness\b", r"\bvery weak\b", r"\bcan'?t stand\b"],
+    "chest_pain": [
+        r"\bchest pain\b",
+        r"\bchest tightness\b",
+        r"\bchest pressure\b",
+        r"\bchest heaviness\b",
+        r"\btight chest\b",
+    ],
+
+    "shortness_of_breath": [
+        r"\bshortness of breath\b",
+        r"\bbreathing difficult\b",
+        r"\bcan'?t breathe\b",
+        r"\bbreathless(ness)?\b",
+        r"\bout of breath\b",
+        r"\bdyspn\w*\b",
+    ],
+
+    "cough": [
+        r"\bcough(ing)?\b",
+    ],
+
+    "wheezing": [
+        r"\bwheez(e|es|ing|y)\b",
+    ],
+
+    "haemoptysis": [
+        r"\bcough(ing)?\s+up\s+blood\b",
+        r"\bcoughing\s+blood\b",
+        r"\bblood\s+in\s+(the\s+)?(sputum|phlegm|mucus)\b",
+        r"\b(haemoptysis|hemoptysis)\b",
+        r"\bspitting\s+blood\b",
+    ],
+
+    "palpitations": [
+        r"\bpalpitations?\b",
+        r"\bracing heart\b",
+        r"\bheart racing\b",
+        r"\bpounding heart\b",
+        r"\bheart pounding\b",
+        r"\bfluttering\b",
+    ],
+
+    "tachycardia": [
+        r"\bfast heart rate\b",
+        r"\brapid heartbeat\b",
+        r"\btachycard\w*\b",
+    ],
+
+    "bradycardia": [
+        r"\bslow heart rate\b",
+        r"\bslow heartbeat\b",
+        r"\bbradycard\w*\b",
+    ],
+
+    "syncope": [
+        r"\bfaint(ed|ing)?\b",
+        r"\bpassed out\b",
+        r"\bblack(ed)? out\b",
+        r"\bcollaps(e|ed)\b",
+        r"\blost consciousness\b",
+    ],
+
+    "presyncope": [
+        r"\bnear fainting\b",
+        r"\balmost fainted\b",
+        r"\bfelt faint\b",
+        r"\blightheaded\b",
+    ],
+
+    "dizziness": [
+        r"\bdizzy\b",
+        r"\bdizziness\b",
+        r"\blightheaded\b",
+    ],
+
+    "fatigue": [
+        r"\bfatigue\b",
+        r"\btired\b",
+        r"\bexhausted\b",
+    ],
+
+    "exercise_intolerance": [
+        r"\bexercise intolerance\b",
+        r"\bunable to exercise\b",
+        r"\bcan't exercise\b",
+        r"\breduced exercise capacity\b",
+    ],
+
+    "orthopnea": [
+        r"\borthopn\w*\b",
+        r"\bshort of breath lying down\b",
+        r"\bbreathless lying down\b",
+        r"\bneed extra pillows\b",
+    ],
+
+    "paroxysmal_nocturnal_dyspnea": [
+        r"\bparoxysmal nocturnal dyspnea\b",
+        r"\bPND\b",
+        r"\bwake up short of breath\b",
+        r"\bwaking up gasping\b",
+    ],
+
+    "leg_swelling": [
+        r"\bleg swelling\b",
+        r"\bswollen legs\b",
+        r"\bleg edema\b",
+    ],
+
+    "ankle_swelling": [
+        r"\bankle swelling\b",
+        r"\bswollen ankles\b",
+        r"\bankle edema\b",
+    ],
+
+    "peripheral_edema": [
+        r"\bperipheral edema\b",
+        r"\bfluid retention\b",
+        r"\bwater retention\b",
+    ],
+
+    "cyanosis": [
+        r"\b(blue|bluish|grey|gray|purple) (lips?|fingers?|fingertips?|face|skin|nails?)\b",
+        r"\blips? (are )?(turning )?(blue|bluish)\b",
+    ],
+
+    "diaphoresis": [
+        r"\bdiaphoresis\b",
+        r"\bprofuse sweating\b",
+        r"\bcold sweat\b",
+        r"\bclammy\b",
+    ],
+
+    "jaw_pain": [
+        r"\bjaw pain\b",
+        r"\bpain in jaw\b",
+    ],
+
+    "left_arm_pain": [
+        r"\bleft arm pain\b",
+        r"\bpain down left arm\b",
+        r"\bradiating to left arm\b",
+    ],
+
+    "confusion": [
+        r"\bconfus(ed|ion)\b",
+        r"\bdisorient\w+\b",
+    ],
+
+    "severe_weakness": [
+        r"\b(severe|extreme) weakness\b",
+        r"\bvery weak\b",
+        r"\bcan'?t stand\b",
+    ],
 }
 
-# Trigger / pattern recognition — when does the symptom occur or worsen? Captured
-# into StructuredState.triggers for cross-turn triage continuity.
+# ── Trigger / pattern recognition ─────────────────────────────────────────────
+
 TRIGGER_PATTERNS: dict[str, list[str]] = {
-    "morning":      [r"\bin the morning(s)?\b", r"\bmorning(s)?\b", r"\bwhen i wake\b"],
-    "night":        [r"\bat night\b", r"\bnight ?time\b", r"\bwhen i lie down\b", r"\blying down\b"],
-    "exertion":     [r"\b(exercise|exertion|exerting|physical activity)\b",
-                     r"\bwhen i (walk|exert|run|climb)\b", r"\bclimbing stairs\b", r"\bwalking\b"],
-    "cold_air":     [r"\bcold air\b", r"\bin the cold\b", r"\bcold weather\b"],
-    "allergen":     [r"\b(dust|pollen|pet|animal|mould|mold)\b", r"\ballerg\w*\b"],
-    "after_eating": [r"\bafter (eating|meals?|food)\b"],
+    "morning": [
+        r"\bin the morning(s)?\b",
+        r"\bmorning(s)?\b",
+        r"\bwhen i wake\b",
+    ],
+
+    "exertion": [
+        r"\b(exercise|exertion|physical activity)\b",
+        r"\bwhen i (walk|run|climb)\b",
+        r"\bclimbing stairs\b",
+        r"\bwalking\b",
+    ],
+
+    "stress": [
+        r"\bstress\b",
+        r"\banxiety\b",
+        r"\bemotional stress\b",
+    ],
+
+    "lying_flat": [
+        r"\blying flat\b",
+        r"\bwhen lying down\b",
+        r"\bsupine\b",
+    ],
+
+    "night": [
+        r"\bat night\b",
+        r"\bnight ?time\b",
+        r"\bduring sleep\b",
+    ],
+
+    "after_eating": [
+        r"\bafter (eating|meals?|food)\b",
+    ],
+
+    "cold_exposure": [
+        r"\bcold weather\b",
+        r"\bcold exposure\b",
+    ],
 }
 
-# Distinguishing between acute conditions and chronic conditions
+# ── Chronic conditions ────────────────────────────────────────────────────────
+
 CHRONIC_PATTERNS: dict[str, list[str]] = {
-    "diabetes":           [r"\bdiabetes\b", r"\bdiabetic\b"],
-    "hypertension":       [r"\bhypertension\b", r"\bhigh blood pressure\b", r"\bhigh bp\b"],
-    "asthma":             [r"\basthma\b", r"\basthmatic\b"],
-    "heart_disease":      [r"\bheart disease\b", r"\bcardiac issue\b"],
-    "thyroid":            [r"\bthyroid\b"],
-    "arthritis":          [r"\barthritis\b", r"\bjoint pain\b"],
+    "hypertension": [
+        r"\bhypertension\b",
+        r"\bhigh blood pressure\b",
+        r"\bhigh bp\b",
+    ],
+
+    "coronary_artery_disease": [
+        r"\bcoronary artery disease\b",
+        r"\bCAD\b",
+        r"\bischemic heart disease\b",
+    ],
+
+    "heart_failure": [
+        r"\bheart failure\b",
+        r"\bcardiac failure\b",
+        r"\bcongestive heart failure\b",
+        r"\bCHF\b",
+    ],
+
+    "atrial_fibrillation": [
+        r"\batrial fibrillation\b",
+        r"\bAF\b",
+        r"\bAFib\b",
+    ],
+
+    "cardiomyopathy": [
+        r"\bcardiomyopathy\b",
+    ],
+
+    "valvular_heart_disease": [
+        r"\bvalvular heart disease\b",
+        r"\bheart valve disease\b",
+    ],
+
+    "diabetes": [
+        r"\bdiabetes\b",
+        r"\bdiabetic\b",
+    ],
+
+    "hyperlipidemia": [
+        r"\bhyperlipidemia\b",
+        r"\bhigh cholesterol\b",
+        r"\bdyslipidemia\b",
+    ],
 }
+
+# ── Cardiology conditions ─────────────────────────────────────────────────────
 
 CONDITION_PATTERNS: dict[str, list[str]] = {
-    "flu":                [r"\bflu\b", r"\binfluenza\b"],
-    "strep_throat":       [r"\bstrep throat\b"],
-    "covid":              [r"\bcovid\b", r"\bcoronavirus\b"],
-    "infection":          [r"\binfection\b", r"\binfected\b"],
-    "migraine":           [r"\bmigraine\b"],
+    "myocardial_infarction": [
+        r"\bmyocardial infarction\b",
+        r"\bheart attack\b",
+        r"\bMI\b",
+    ],
+
+    "acute_coronary_syndrome": [
+        r"\bacute coronary syndrome\b",
+        r"\bACS\b",
+    ],
+
+    "unstable_angina": [
+        r"\bunstable angina\b",
+    ],
+
+    "stable_angina": [
+        r"\bstable angina\b",
+    ],
+
+    "arrhythmia": [
+        r"\barrhythmia\b",
+        r"\birregular heartbeat\b",
+    ],
+
+    "aortic_stenosis": [
+        r"\baortic stenosis\b",
+    ],
+
+    "myocarditis": [
+        r"\bmyocarditis\b",
+    ],
+
+    "pericarditis": [
+        r"\bpericarditis\b",
+    ],
 }
+
+# ── Allergies ─────────────────────────────────────────────────────────────────
 
 ALLERGY_PATTERNS: dict[str, list[str]] = {
-    "penicillin":    [r"\ballergic to penicillin\b", r"\bpenicillin allergy\b"],
-    "pollen":        [r"\bpollen\b", r"\bhay fever\b"],
-    "dust":          [r"\bdust allergy\b", r"\ballergic to dust\b"],
-    "peanuts":       [r"\bpeanut allergy\b", r"\ballergic to peanuts\b"],
-    "shellfish":     [r"\bshellfish allergy\b"],
+    "aspirin": [
+        r"\baspirin allergy\b",
+        r"\ballergic to aspirin\b",
+    ],
+
+    "penicillin": [
+        r"\bpenicillin allergy\b",
+        r"\ballergic to penicillin\b",
+    ],
+
+    "contrast_dye": [
+        r"\bcontrast allergy\b",
+        r"\biodinated contrast allergy\b",
+    ],
 }
 
+# ── Cardiology medications ────────────────────────────────────────────────────
+
 DRUG_PATTERNS: dict[str, list[str]] = {
-    "paracetamol":   [r"\bparacetamol\b", r"\bacetaminophen\b", r"\btylenol\b"],
-    "ibuprofen":     [r"\bibuprofen\b", r"\badvil\b", r"\bnurofen\b"],
-    "aspirin":       [r"\baspirin\b"],
-    "insulin":       [r"\binsulin\b"],
-    "amoxicillin":   [r"\bamoxicillin\b"],
+    "aspirin": [r"\baspirin\b"],
+
+    "clopidogrel": [r"\bclopidogrel\b", r"\bplavix\b"],
+
+    "ticagrelor": [r"\bticagrelor\b", r"\bbrilinta\b"],
+
+    "atorvastatin": [r"\batorvastatin\b", r"\blipitor\b"],
+
+    "rosuvastatin": [r"\brosuvastatin\b", r"\bcrestor\b"],
+
+    "metoprolol": [r"\bmetoprolol\b"],
+
+    "bisoprolol": [r"\bbisoprolol\b"],
+
+    "amlodipine": [r"\bamlodipine\b"],
+
+    "lisinopril": [r"\blisinopril\b"],
+
+    "ramipril": [r"\bramipril\b"],
+
+    "losartan": [r"\blosartan\b"],
+
+    "valsartan": [r"\bvalsartan\b"],
+
+    "furosemide": [r"\bfurosemide\b", r"\blasix\b"],
+
+    "spironolactone": [r"\bspironolactone\b"],
+
+    "warfarin": [r"\bwarfarin\b"],
+
+    "apixaban": [r"\bapixaban\b", r"\beliquis\b"],
+
+    "rivaroxaban": [r"\brivaroxaban\b", r"\bxarelto\b"],
 }
 
 SEVERITY_PATTERNS: dict[str, list[str]] = {

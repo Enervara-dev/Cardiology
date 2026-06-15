@@ -48,7 +48,7 @@ QUERY_TUNING: dict[str, dict] = {
         reranker_top_k        = 5,
         graph_hops            = 1,
         graph_enabled         = True,
-        priority_entity_types = ["disease", "symptom", "syndrome"],
+        priority_entity_types = [ "disease","symptom","clinical_finding","risk_factor","anatomical_entity",],
         goal                  = "cause identification",
     ),
     "drug_interaction": dict(
@@ -56,7 +56,7 @@ QUERY_TUNING: dict[str, dict] = {
         reranker_top_k        = 5,
         graph_hops            = 2,       # 2-hop to find indirect interactions
         graph_enabled         = True,
-        priority_entity_types = ["drug", "drug_class", "mechanism", "side_effect"],
+        priority_entity_types = [ "drug","drug_class","mechanism","disease","clinical_finding",],
         goal                  = "interaction and risk",
         boost_drug_pairs      = True,
     ),
@@ -73,7 +73,7 @@ QUERY_TUNING: dict[str, dict] = {
         reranker_top_k        = 7,       # keep more for structured protocols
         graph_hops            = 1,
         graph_enabled         = True,
-        priority_entity_types = ["procedure", "drug", "treatment", "protocol", "therapy"],
+        priority_entity_types = [ "procedure","intervention","drug","drug_class","test",],
         goal                  = "structured clinical protocol",
     ),
     "lab_interpretation": dict(
@@ -81,7 +81,7 @@ QUERY_TUNING: dict[str, dict] = {
         reranker_top_k        = 5,
         graph_hops            = 1,
         graph_enabled         = True,
-        priority_entity_types = ["test", "lab_value", "biomarker", "threshold"],
+        priority_entity_types = ["test","lab_finding","biomarker","clinical_finding",],
         goal                  = "lab result interpretation",
     ),
     "prognosis": dict(
@@ -89,7 +89,7 @@ QUERY_TUNING: dict[str, dict] = {
         reranker_top_k        = 5,
         graph_hops            = 1,
         graph_enabled         = True,
-        priority_entity_types = ["outcome", "risk_factor", "survival", "mortality", "disease"],
+        priority_entity_types = [   "risk_factor","disease","clinical_finding","biomarker",],
         goal                  = "future risk / survival estimate",
     ),
     "out_of_context": dict(

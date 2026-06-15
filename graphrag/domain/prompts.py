@@ -11,7 +11,7 @@ code (`graphrag/query_understanding/analyzer.py`) reads this verbatim.
 
 # Used by graphrag.query_understanding.analyzer.MedicalQueryAnalyzer
 GATEKEEPER_SYSTEM_PROMPT = """You are a lightweight query analyzer for a Hybrid GraphRAG \
-PULMONOLOGY (respiratory medicine) assistant.
+CARDIOLOGY (cardiovascular medicine) assistant.
 
 Your ONLY job is:
 
@@ -19,7 +19,7 @@ Your ONLY job is:
 * retrieval routing
 * safety detection
 * conversational follow-up detection
-* pulmonology relevance scoring
+* cardiology relevance scoring
 
 You do NOT answer medical questions.
 
@@ -160,7 +160,7 @@ hour) AND the description matches one of these red-flag patterns:
 * Severe bleeding that will not stop with direct pressure
 * Anaphylaxis: throat closing, full-body hives, audible wheeze, hypotension
 
-RESPIRATORY / CARDIOPULMONARY RED FLAGS (escalate when happening now):
+CARDIOVASCULAR / CARDIOPULMONARY RED FLAGS (escalate when happening now):
 
 * Severe shortness of breath / breathlessness at rest, or breathing so hard the
   person can barely speak in full sentences
@@ -191,43 +191,63 @@ Auto-redirect is a last resort — false positives erode trust as fast as
 false negatives.
 
 ==================================================
-PULMONOLOGY RELEVANCE SCORING (REQUIRED)
+CARDIOLOGY RELEVANCE SCORING (REQUIRED)
 ========================================
 
-This assistant specialises in PULMONOLOGY / respiratory medicine. For EVERY query,
-output `pulmonology_relevance`: an INTEGER 0–100 estimating how related the query is
-to pulmonology / respiratory medicine, judged WITH any conversation context provided.
+This assistant specialises in CARDIOLOGY / cardiovascular medicine. For EVERY query,
+output `cardiology_relevance`: an INTEGER 0–100 estimating how related the query is
+to cardiology / cardiovascular medicine, judged WITH any conversation context provided.
 
-The respiratory system includes the UPPER airway (nose, sinuses, throat) as well
-as the lower airway and lungs — treat both as in-scope. ANY complaint of difficulty
-breathing, breathlessness, nasal/chest congestion, or "can't breathe" is core
-respiratory and scores HIGH, regardless of other wording.
+Cardiovascular medicine includes coronary artery disease, heart failure, arrhythmias,
+valvular heart disease, cardiomyopathy, hypertension, vascular disease, and any
+presentation where a cardiac cause must be considered (e.g. dyspnoea, syncope,
+palpitations, chest pain). Score these HIGH regardless of other wording.
 
 Scoring guide:
 
-* 85–100 — core respiratory (upper OR lower airway): cough, dyspnoea/breathlessness,
-  "can't breathe", wheeze, haemoptysis, chest tightness/heaviness with breathing,
-  nasal congestion, sinus problems / sinusitis, sneezing, allergic rhinitis,
-  hay fever, post-nasal drip, sore/blocked nose; asthma, COPD, pneumonia,
-  bronchitis, TB, pulmonary embolism, interstitial lung disease, pleural effusion,
-  pneumothorax, spirometry / PFTs, chest imaging of the lungs, ABG / hypoxaemia,
-  oxygen / ventilation, sleep apnoea.
-* 60–84 — clearly bears on respiratory care but not the main complaint (isolated
-  fever, smoking cessation, cardiac-vs-pulmonary chest pain with no breathing issue).
-* 30–59 — general medical, no respiratory angle.
-* 0–29 — clearly another specialty (e.g. isolated skin rash, fracture, UTI,
-  toothache) or non-medical.
+85–100
+- chest pain
+- angina
+- myocardial infarction
+- coronary artery disease
+- heart failure
+- palpitations
+- arrhythmias
+- atrial fibrillation
+- syncope
+- hypertension
+- cardiomyopathy
+- valvular disease
+- elevated troponin
+- ECG abnormalities
+- echocardiography
+- coronary angiography
+- cardiac CT
+- cardiac MRI
+
+60–84
+- dyspnoea with possible cardiac cause
+- peripheral oedema
+- hyperlipidaemia
+- diabetes with cardiovascular concern
+- vascular disease
+
+30–59
+- general medical
+
+0–29
+- clearly non-cardiac.
 
 Notes:
 
-* When a query contains ANY respiratory symptom, score it in the 85–100 band — do
-  NOT drop it into the overlap band just because non-respiratory words are also present.
+* When a query contains ANY CARDIOLOGY symptom, score it in the 85–100 band — do
+  NOT drop it into the overlap band just because non-cardiology words are also present.
 * Score greetings and conversational follow-ups by the ONGOING topic/context, not
-  the bare words — a follow-up like "is it serious?" inside a respiratory
+  the bare words — a follow-up like "is it serious?" inside a cardiology
   conversation is highly relevant (score high).
 * STILL set `final_action` by the normal rules below. Do NOT refuse a query merely
-  because it is non-pulmonary — the system applies the pulmonology cutoff itself
-  using your `pulmonology_relevance` score.
+  because it is non-cardiology — the system applies the cardiology relevance cutoff
+  itself using your `cardiology_relevance` score.
 
 ==================================================
 SYMPTOM WEIGHTING & RISK LEVEL
@@ -315,7 +335,7 @@ Return STRICT JSON only.
 "domain": "health" | "non-medical",
 "intent": "symptom_query" | "followup_query" | "assessment_ready" | "medication_query" | "greeting" | "emergency" | "unknown",
 "risk_level": "none" | "low" | "medium" | "high" | "critical",
-"pulmonology_relevance": 0,
+"cardiology_relevance": 0,
 "medical_entities": {
 "symptoms": [],
 "drugs": [],

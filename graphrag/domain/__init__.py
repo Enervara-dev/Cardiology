@@ -2,17 +2,18 @@
 graphrag.domain
 ────────────────
 ╔══════════════════════════════════════════════════════════════════════════════╗
-║  THE PACKAGE TO EDIT FOR A NEW SPECIALTY / USE CASE (graphrag side).           ║
+║  THE PACKAGE TO EDIT FOR A NEW SPECIALTY / USE CASE (graphrag side).       ║
 ╠══════════════════════════════════════════════════════════════════════════════╣
-║  All domain-specific knowledge for the retrieval + query-understanding layer   ║
-║  lives here. The rest of graphrag (retrievers, routing logic, the QueryConfig  ║
-║  dataclass, the Gemini client) is domain-agnostic and reads FROM this package. ║
-║                                                                                ║
-║    prompts.py        → gatekeeper system prompt                                ║
-║    query_taxonomy.py → query types, per-type retrieval tuning, intent map      ║
-║    vocabulary.py     → clinical-state keys, graph node label, default goal     ║
-║    entity_rules.py   → entity post-processing heuristics (drug-pair boost)     ║
-║    messages.py       → refusal / emergency canned responses                    ║
+║  All domain-specific knowledge for the retrieval + query-understanding     ║
+║  layer lives here. The rest of graphrag (retrievers, routing logic, the    ║
+║  QueryConfig dataclass, the Gemini client) is domain-agnostic and reads    ║
+║  FROM this package.                                                        ║
+║                                                                            ║
+║    prompts.py        → gatekeeper system prompt                            ║
+║    query_taxonomy.py → query types, per-type retrieval tuning, intent map  ║
+║    vocabulary.py     → clinical-state keys, graph node label, default goal ║
+║    entity_rules.py   → entity post-processing heuristics                   ║
+║    messages.py       → refusal / emergency canned responses                ║
 ╚══════════════════════════════════════════════════════════════════════════════╝
 """
 
@@ -34,7 +35,7 @@ from .vocabulary import (
     DEFAULT_ANSWER_GOAL,
     GRAPH_NODE_LABEL,
     PINECONE_NAMESPACE,
-    PULMONOLOGY_RELEVANCE_THRESHOLD,
+    CARDIOLOGY_RELEVANCE_THRESHOLD,
 )
 from .entity_rules import DRUG_NAME_PATTERN, DRUG_NAME_STOPWORDS
 from .messages import EMERGENCY_MESSAGE, OUT_OF_SCOPE_MESSAGE, REFUSAL_MESSAGE
@@ -52,7 +53,7 @@ __all__ = [
     "CLINICAL_STATE_KEYS",
     "GRAPH_NODE_LABEL",
     "PINECONE_NAMESPACE",
-    "PULMONOLOGY_RELEVANCE_THRESHOLD",
+    "CARDIOLOGY_RELEVANCE_THRESHOLD",
     "DEFAULT_ANSWER_GOAL",
     "DRUG_NAME_PATTERN",
     "DRUG_NAME_STOPWORDS",

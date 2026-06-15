@@ -20,7 +20,7 @@ Usage:
     python ingest_pinecone.py --version v1
     python ingest_pinecone.py --dry-run            # build records, no network calls
     python ingest_pinecone.py --limit 20           # ingest only the first 20 (smoke)
-    python ingest_pinecone.py --namespace respiratory
+    python ingest_pinecone.py --namespace cardiology_v1
 """
 
 import sys

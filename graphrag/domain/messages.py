@@ -13,12 +13,13 @@ REFUSAL_MESSAGE: str = (
     "Please ask a medical question."
 )
 
-# Returned when a query is medical but falls below the pulmonology relevance
-# threshold (see vocabulary.PULMONOLOGY_RELEVANCE_THRESHOLD).
+# Returned when a query is medical but falls below the cardiology relevance
+# threshold (see vocabulary.CARDIOLOGY_RELEVANCE_THRESHOLD).
 OUT_OF_SCOPE_MESSAGE: str = (
-    "🫁 I'm focused on pulmonology and respiratory medicine, so I can't help "
-    "with that one. Please ask about a lung or breathing-related concern "
-    "(e.g. cough, breathlessness, asthma, COPD, chest infections)."
+    "❤️ I'm focused on cardiology and cardiovascular medicine, so I can't help "
+    "with that one. Please ask about a heart or circulation-related concern "
+    "(e.g. chest pain, palpitations, heart failure, hypertension, arrhythmias, "
+    "coronary artery disease)."
 )
 
 # Returned when the gatekeeper detects an emergency red-flag.

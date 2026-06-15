@@ -76,18 +76,22 @@ def closure_directive(
 # Prose, for prompt injection. Mirrors the canonical risk keys in the memory
 # layer (session_memory/domain/risk_rules.py) but is phrased for the LLM.
 HIGH_SIGNAL_SYMPTOMS_TEXT = (
-    "chest pain, coughing up blood (haemoptysis), wheeze, smoking history, signs of "
-    "low oxygen (bluish lips/fingertips, marked breathlessness at rest), severe "
-    "weakness, fast breathing (tachypnea), and persistent or high fever"
+     "chest pain, exertional chest discomfort, palpitations, syncope, presyncope, "
+    "severe shortness of breath, orthopnoea, paroxysmal nocturnal dyspnoea, "
+    "leg swelling, hypotension, severe hypertension, signs of shock, elevated "
+    "cardiac biomarkers, and significant ECG abnormalities"
 )
 
 # ── Emergency red flags (respiratory / cardiopulmonary) ───────────────────────
 # Prose list for the gatekeeper emergency section.
 RED_FLAGS_TEXT = (
-    "severe shortness of breath or breathlessness at rest; bluish/grey lips, face, "
-    "or fingertips (cyanosis); too breathless to speak in full sentences; new "
-    "confusion or drowsiness; persistent or crushing chest pain; coughing up blood; "
-    "fainting or loss of consciousness (syncope); or signs of dangerously low oxygen"
+    "persistent or crushing chest pain; chest pain radiating to the arm, jaw, "
+    "neck, shoulder, or back; fainting or loss of consciousness (syncope); "
+    "severe palpitations with dizziness or collapse; severe shortness of breath "
+    "at rest; signs of cardiogenic shock; symptoms suggestive of acute heart "
+    "failure; symptoms suggestive of aortic dissection; or severe hypotension "
+    "or hypertensive emergency"
+
 )
 
 # Deterministic backstop — STRONG, present-tense red-flag phrases. The pipeline
@@ -96,56 +100,63 @@ RED_FLAGS_TEXT = (
 # (they require explicit severity) so ordinary complaints like "can't breathe
 # properly" or a past "chest pain last week" do NOT trip them.
 RED_FLAG_PATTERNS: dict[str, re.Pattern[str]] = {
-    "severe_breathlessness": re.compile(
-        r"\b(can'?t|cannot|unable to)\s+breathe?\s+at all\b"
-        r"|\bstruggl\w*\s+to\s+breathe?\b"
-        r"|\bgasping\s+(for\s+)?(air|breath)\b"
-        r"|\bfighting\s+(for|to)\s+breathe?\b"
-        r"|\bsuffocat\w*"
-        r"|\bsever(e|ely)\s+(short(ness)?\s+of\s+breath|breathless|difficulty\s+breathing|dyspn\w*)",
-        re.IGNORECASE,
-    ),
-    "cyanosis": re.compile(
-        r"\b(blue|bluish|grey|gray|purple)\s+(lips?|fingers?|fingertips?|face|skin|nails?)\b"
-        r"|\blips?\s+(are\s+)?(turning\s+)?(blue|bluish|grey|gray|purple)\b",
-        re.IGNORECASE,
-    ),
-    "cannot_speak_full_sentences": re.compile(
-        r"\b(can'?t|cannot|too\s+breathless\s+to)\s+(speak|talk|finish)\b.*\b(sentence|sentences|words)\b"
-        r"|\bonly\s+(say|speak)\s+(a\s+)?few\s+words\b"
-        r"|\bcan'?t\s+(complete|finish)\s+(a\s+)?sentence",
-        re.IGNORECASE,
-    ),
-    "confusion": re.compile(
-        r"\b(confused|confusion|disorient\w+|not\s+making\s+sense|very\s+drowsy|hard\s+to\s+wake)\b",
-        re.IGNORECASE,
-    ),
-    "persistent_chest_pain": re.compile(
-        r"\b(persistent|constant|severe|crushing|tight)\b.{0,20}\bchest\s+pain\b"
+    "crushing_chest_pain": re.compile(
+        r"\b(crushing|severe|persistent|constant|tight|heavy)\b.{0,20}\bchest\s+pain\b"
         r"|\bchest\s+pain\b.{0,30}\b(won'?t|doesn'?t|wont)\s+(go\s+away|stop|ease)\b"
-        r"|\bchest\s+pain\b.{0,20}\bfor\s+(hours|the\s+last\s+hour)\b"
         r"|\bcrushing\b.{0,15}\bchest\b",
         re.IGNORECASE,
     ),
-    "haemoptysis": re.compile(
-        r"\bcough(ing)?\s+up\s+blood\b"
-        r"|\bblood\s+(in|when|while)\b.{0,20}\b(cough|sputum|phlegm|mucus)\b"
-        r"|\b(haemoptysis|hemoptysis)\b"
-        r"|\bspitting\s+blood\b",
+
+    "radiating_chest_pain": re.compile(
+        r"\bchest\s+pain\b.{0,40}\b(arm|jaw|neck|shoulder|back)\b"
+        r"|\bpain\b.{0,30}\bradiat\w*\b.{0,20}\b(arm|jaw|neck|shoulder|back)\b",
         re.IGNORECASE,
     ),
+
     "syncope": re.compile(
-        r"\b(faint(ed|ing)?|passed\s+out|black(ed)?\s+out|collaps(e|ed|ing)|lost\s+consciousness)\b",
+        r"\b(faint(ed|ing)?|passed\s+out|black(ed)?\s+out|collapse(d|ing)?|lost\s+consciousness)\b",
         re.IGNORECASE,
     ),
-    "oxygen_distress": re.compile(
-        r"\boxygen\b.{0,15}\b(low|drop|dropping|falling|below)\b"
-        r"|\b(o2|spo2|sats?|saturation)\b.{0,12}\b(low|drop\w*|falling|\d{1,2}\s*%)\b"
-        r"|\blow\s+oxygen\b",
+
+    "severe_palpitations": re.compile(
+        r"\b(severe|sudden|rapid)\s+palpitation(s)?\b"
+        r"|\bheart\s+(racing|pounding)\b.{0,20}\b(dizzy|faint|collapse)\b",
+        re.IGNORECASE,
+    ),
+
+    "cardiogenic_shock": re.compile(
+        r"\bshock\b"
+        r"|\bcold\s+clammy\s+skin\b"
+        r"|\bvery\s+low\s+blood\s+pressure\b"
+        r"|\bsevere\s+hypotension\b",
+        re.IGNORECASE,
+    ),
+
+    "acute_heart_failure": re.compile(
+        r"\bsevere\s+short(ness)?\s+of\s+breath\b"
+        r"|\bbreathless\s+at\s+rest\b"
+        r"|\borthopn(o|oe)a\b"
+        r"|\bparoxysmal\s+nocturnal\s+dyspn(o|oe)a\b",
+        re.IGNORECASE,
+    ),
+
+    "aortic_dissection": re.compile(
+        r"\b(tearing|ripping)\b.{0,20}\b(chest|back)\s+pain\b"
+        r"|\bsudden\s+severe\s+chest\s+pain\b.{0,30}\bback\b",
+        re.IGNORECASE,
+    ),
+
+    "hypertensive_emergency": re.compile(
+        r"\bblood\s+pressure\b.{0,15}\b(220|230|240)\b"
+        r"|\bhypertensive\s+emergency\b",
+        re.IGNORECASE,
+    ),
+
+    "haemoptysis": re.compile(
+        r"\bcough(ing)?\s+up\s+blood\b|\bhaemoptysis\b",
         re.IGNORECASE,
     ),
 }
-
 
 def detect_red_flags(text: str) -> list[str]:
     """Return the names of any emergency red flags present in `text`."""
@@ -156,33 +167,22 @@ def detect_red_flags(text: str) -> list[str]:
 
 # ── Answer-layer policy blocks (woven into the answer system prompt) ───────────
 
-DIFFERENTIAL_POLICY = f"""CLINICAL REASONING & DIFFERENTIAL
-- Lead with the 1–3 MOST CLINICALLY LIKELY explanations for THIS patient, each with a \
-one-line rationale tied to their specific features. Do not enumerate long lists of \
-low-probability possibilities.
-- Weight high-signal features heavily when ranking and when judging urgency: \
-{HIGH_SIGNAL_SYMPTOMS_TEXT}.
-- Do NOT surface rare or exotic conditions unless the symptoms strongly support them \
-or the patient explicitly asks. Mention a "can't-miss" serious cause only when its \
-red flags are plausibly present — and then say what would confirm or exclude it.
-- Synthesise the retrieved context into coherent clinical reasoning (why these causes, \
-what links the findings) — do not just summarise the source text."""
+DIFFERENTIAL_POLICY = f"""PATIENT-FRIENDLY DIFFERENTIAL POLICY
+- Offer the 1 to 3 most likely cardiovascular explanations for the symptoms. Discuss them in order of likelihood.
+- Explain each possibility in simple terms (e.g., explain "heart failure" as "the heart muscle not pumping blood as strongly as it should").
+- Weight high-signal features heavily: {HIGH_SIGNAL_SYMPTOMS_TEXT}, but frame them gently (e.g., "chest pain" or "racing heart").
+- Do NOT present a dry, bulleted list of potential diagnoses. Instead, weave them into a natural explanation of what might be happening.
+- Talk about serious "can't-miss" causes only if their warning signs are actually present, explaining in simple words what findings would point toward or away from them."""
 
-UNCERTAINTY_POLICY = """HANDLING UNCERTAINTY
-- If the picture is uncertain but LOW risk: say so plainly, give sensible self-care and \
-clear "see a clinician if…" criteria, and offer to narrow it down with one or two questions.
-- If the picture is uncertain AND any severe/high-signal feature is present: do NOT \
-reassure. Err toward caution — recommend timely or urgent assessment and state the \
-specific red flags that mean "seek care now"."""
+UNCERTAINTY_POLICY = """HANDLING UNCERTAINTY WITH EMPATHY
+- If we need more clues but the situation seems low risk: explain that heart symptoms can have many simple causes, reassure the patient, suggest simple comfort measures, and ask one or two gentle questions to help clarify.
+- If the symptoms could point to a serious issue: be direct but calm. Avoid false reassurance, explain why a timely medical check is the safest next step, and highlight the specific signs that mean they should get care right away."""
 
-QUESTIONING_POLICY = f"""TRIAGE QUESTIONING
-- Actively ask the clinically important triage questions when symptoms are ambiguous \
-or potentially serious — do not default to "no questions". Good triage questions probe \
-onset/duration, progression, severity, triggers/relievers, associated red-flag symptoms, \
-and relevant history (e.g. smoking, known lung disease).
-- Ask only what changes management. Ask at most {MAX_FOLLOWUP_QUESTIONS} questions, \
-fewest possible, the most decision-relevant first. If you already have enough to answer \
-safely, don't ask."""
+QUESTIONING_POLICY = f"""CONVERSATIONAL TRIAGE QUESTIONS
+- Ask follow-up questions only when necessary to understand the situation. Frame them conversationally, like a doctor asking during a chat.
+- Ask about symptoms in everyday language (e.g., ask if the chest discomfort happens when walking or climbing stairs, rather than asking for "exertional relationship").
+- Limit follow-ups to at most {MAX_FOLLOWUP_QUESTIONS} questions, focusing only on the most important ones.
+- If you already have enough clues to give safe guidance, do not ask any more questions."""
 
 SAFEGUARDS = """GENERATION SAFEGUARDS
 - No FALSE REASSURANCE: never imply something is harmless when red flags or high-signal \

@@ -1,9 +1,9 @@
-# Knowledge Chunker (Pulmonology template)
+# Knowledge Chunker (Cardiology)
 
 Converts reference PDFs into validated, graph-ready **micro-chunks** — each with
 extracted entities, directional relations, a summary, and a significance note —
-for a RAG / knowledge-graph pipeline. Ships configured for pulmonology /
-respiratory medicine, but **retargets to any domain by editing one file**.
+for a RAG / knowledge-graph pipeline. Ships configured for cardiology /
+cardiovascular medicine, but **retargets to any domain by editing one file**.
 
 ## ⭐ Retarget to a new use case: edit `chunking/domain.py`
 

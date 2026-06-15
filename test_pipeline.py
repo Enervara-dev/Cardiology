@@ -1,5 +1,5 @@
 """
-Smoke / sanity tests for the pulmonology chunking pipeline.
+Smoke / sanity tests for the cardiology chunking pipeline.
 
 By default this runs OFFLINE (no API calls, no cost):
   - imports resolve
@@ -112,7 +112,7 @@ def _make_valid_chunk(version="test", book="Test Book"):
             ClinicalRelation(source="asthma", target="wheeze", type="manifests_as"),
         ],
         summary="Asthma overview.",
-        clinical_significance="Common chronic respiratory condition.",
+        clinical_significance="Common chronic cardiovascular condition.",
         metadata=ChunkMetadata(tokens=15, model="test", quality_check="passed"),
     )
 
@@ -191,7 +191,7 @@ def test_live_extraction(start_page):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Pulmonology pipeline tests")
+    ap = argparse.ArgumentParser(description="Cardiology pipeline tests")
     ap.add_argument("--live", action="store_true", help="also run one real LLM extraction")
     ap.add_argument("--start-page", type=int, default=60,
                     help="PDF page the block/live tests read from (default: 60)")

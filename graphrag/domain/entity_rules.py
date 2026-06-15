@@ -16,4 +16,39 @@ DRUG_NAME_PATTERN: str = r"\b([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)\b"
 DRUG_NAME_STOPWORDS: set[str] = {
     "What", "When", "Where", "How", "Why", "Can", "Does", "The",
     "This", "That", "Drug", "Medication", "Medicine", "Patient",
+
+    # Cardiology terminology frequently appearing in queries
+    "Heart",
+    "Cardiac",
+    "Cardiology",
+    "Coronary",
+    "Myocardial",
+    "Atrial",
+    "Ventricular",
+    "Valvular",
+    "Aortic",
+    "Mitral",
+    "Pulmonary",
+    "Tricuspid",
+
+    # Common investigations
+    "ECG",
+    "EKG",
+    "Echo",
+    "Echocardiography",
+    "Angiography",
+    "Troponin",
+    "Holter",
+    "Stress",
+    "MRI",
+    "CT",
+
+    # Common conditions
+    "Hypertension",
+    "Arrhythmia",
+    "Bradycardia",
+    "Tachycardia",
+    "Palpitations",
+    "Syncope",
+    "HeartFailure",
 }

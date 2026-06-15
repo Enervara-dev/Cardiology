@@ -18,79 +18,248 @@ import re
 # ENTITY_TYPE_SYNONYMS, else coerced to ENTITY_TYPE_FALLBACK.
 ENTITY_TYPES = [
     "disease", "syndrome", "symptom", "clinical_finding", "lab_finding",
-    "metabolic_state", "physiological_state", "biomarker", "risk_factor",
+    "hemodynamic_state", "physiological_state", "biomarker", "risk_factor",
     "anatomical_entity", "drug", "drug_class", "procedure", "test", "intervention",
     "mechanism", "pathogen", "gene", "protein", "clinical_process",
+    "device", "clinical_score"
 ]
+
 ENTITY_TYPE_SET = set(ENTITY_TYPES)
 
 # Common synonyms / mislabels the model emits → canonical type.
 ENTITY_TYPE_SYNONYMS = {
-    "medication": "drug", "medicine": "drug", "pharmaceutical": "drug",
-    "surgery": "procedure", "operation": "procedure",
-    "lab": "lab_finding", "laboratory_test": "test", "diagnostic_test": "test",
-    "lab_value": "lab_finding", "laboratory_finding": "lab_finding",
-    "sign": "clinical_finding", "finding": "clinical_finding",
-    "physical_sign": "clinical_finding",
-    "metabolic_disturbance": "metabolic_state", "acid_base_disorder": "metabolic_state",
-    "electrolyte_abnormality": "lab_finding",
-    "condition": "disease", "disorder": "disease", "illness": "disease",
-    "bacteria": "pathogen", "virus": "pathogen", "organism": "pathogen",
-    "anatomical_structure": "anatomical_entity", "organ": "anatomical_entity",
-    "drug_category": "drug_class", "medication_class": "drug_class",
-}
-ENTITY_TYPE_FALLBACK = "clinical_finding"
+    # Drugs
+    "medication": "drug",
+    "medicine": "drug",
+    "pharmaceutical": "drug",
 
+    # Procedures
+    "surgery": "procedure",
+    "operation": "procedure",
+    "angioplasty": "procedure",
+    "pci": "procedure",
+    "cabg": "procedure",
+    "catheterization": "procedure",
+    "ablation": "procedure",
+
+    # Tests
+    "lab": "lab_finding",
+    "laboratory_test": "test",
+    "diagnostic_test": "test",
+    "lab_value": "lab_finding",
+    "laboratory_finding": "lab_finding",
+
+    "ecg": "test",
+    "ekg": "test",
+    "electrocardiogram": "test",
+
+    "echocardiography": "test",
+    "echo": "test",
+    "tte": "test",
+    "toe": "test",
+
+    "stress_test": "test",
+    "angiography": "test",
+    "cardiac_mri": "test",
+    "cmr": "test",
+    "ct_coronary": "test",
+
+    # Findings
+    "sign": "clinical_finding",
+    "finding": "clinical_finding",
+    "physical_sign": "clinical_finding",
+
+    "ecg_abnormality": "clinical_finding",
+    "ecg_finding": "clinical_finding",
+
+    "imaging_finding": "clinical_finding",
+    "echocardiographic_finding": "clinical_finding",
+
+    "murmur": "clinical_finding",
+    "heart_murmur": "clinical_finding",
+
+    # Hemodynamics
+    "hemodynamic_abnormality": "hemodynamic_state",
+    "hemodynamic_disorder": "hemodynamic_state",
+
+    # Diseases
+    "condition": "disease",
+    "disorder": "disease",
+    "illness": "disease",
+
+    "arrhythmia": "disease",
+    "rhythm_disorder": "disease",
+
+    # Anatomy
+    "cardiac_structure": "anatomical_entity",
+    "heart_structure": "anatomical_entity",
+
+    "coronary_artery": "anatomical_entity",
+    "artery": "anatomical_entity",
+    "vein": "anatomical_entity",
+    "blood_vessel": "anatomical_entity",
+    "organ": "anatomical_entity",
+
+    # Drug classes
+    "drug_category": "drug_class",
+    "medication_class": "drug_class",
+
+    # Devices
+    "pacemaker": "device",
+    "icd": "device",
+    "crt": "device",
+    "lvad": "device",
+    "implantable_device": "device",
+
+    # Interventions
+    "device_therapy": "intervention",
+
+    # Scores
+    "risk_score": "clinical_score",
+    "scoring_system": "clinical_score",
+    "chadsvasc": "clinical_score",
+    "grace_score": "clinical_score",
+    "timi_score": "clinical_score",
+
+    # Pathogens
+    "bacteria": "pathogen",
+    "virus": "pathogen",
+    "organism": "pathogen",
+}
+
+ENTITY_TYPE_FALLBACK = "clinical_finding"
 # ── 2. Relation vocabulary + qualifiers ───────────────────────────────────────
 RELATION_TYPES = [
-    "causes", "leads_to", "contributes_to", "manifests_as", "mimics", "complicates",
-    "increases_risk_of", "reduces_risk_of", "predisposes_to", "protects_against",
-    "treats", "alleviates", "mitigates", "reduces", "improves", "worsens", "used_for",
-    "indicated_for", "prevents", "contraindicated_with", "metabolized_by", "mediated_by",
-    "diagnosed_by", "detected_by", "screens_for", "assesses", "evaluates", "monitors",
-    "measures", "classifies", "stages", "requires", "includes", "affects",
-    "correlates_with", "alternative_to", "increases_likelihood_of",
-    "reduces_likelihood_of", "associated_with",
+    # Disease progression & pathophysiology
+    "causes", "leads_to", "contributes_to", "results_in", "progresses_to",
+    "manifests_as", "characterized_by", "complicates",
+
+    # Risk relationships
+    "increases_risk_of", "reduces_risk_of", "predisposes_to",
+    "protects_against", "associated_with",
+
+    # Therapeutic relationships
+    "treats", "prevents", "reduces", "improves", "alleviates",
+    "mitigates", "worsens", "used_for", "indicated_for",
+    "contraindicated_with", "managed_with",
+
+    # Diagnostic relationships
+    "diagnosed_by", "detected_by", "screens_for", "evaluates",
+    "assesses", "monitors", "measures", "confirms",
+    "rules_out", "predicts",
+
+    # Classification relationships
+    "classifies", "stages", "stratifies", "scores",
+
+    # Clinical relationships
+    "requires", "includes", "affects", "correlates_with",
+    "indicates", "suggests",
+
+    # Procedure relationships
+    "performed_for", "alternative_to",
+
+    # Likelihood relationships
+    "increases_likelihood_of", "reduces_likelihood_of",
+
+    # Mechanistic relationships
+    "mediated_by", "metabolized_by",
 ]
 RELATION_TYPE_SET = set(RELATION_TYPES)
+
 RELATION_TYPE_FALLBACK = "associated_with"
 
 # Allowed relation qualifier keys (graph edge properties). The clinical AXIS — esp.
 # onset/speed — must survive as an edge property, not be flattened away.
 RELATION_QUALIFIER_KEYS = ["onset", "temporality", "severity", "certainty", "context"]
+
 ONSET_VALUES = ["instantaneous", "acute", "subacute", "chronic"]
 
 # ── 3. Specialty taxonomy ─────────────────────────────────────────────────────
 # Chunks are tagged with EVERY specialty their CONTENT is relevant to (not the
-# source book), so cross-specialty data (an MI in a respiratory text) stays visible
-# to the cardiology agent. ⚠️ EDIT this to match your 15 specialties exactly.
+# source book), so cross-specialty data stays visible to related agents.
 SPECIALTIES = [
-    "pulmonology", "cardiology", "nephrology", "endocrinology", "gastroenterology",
-    "hepatology", "neurology", "hematology", "oncology", "rheumatology",
-    "infectious_disease", "immunology", "dermatology", "emergency_medicine", "general_medicine",
+    "cardiology",
+    "electrophysiology",
+    "interventional_cardiology",
+    "heart_failure",
+    "cardiac_imaging",
+    "preventive_cardiology",
+    "vascular_medicine",
+    "cardiothoracic_surgery",
+    "emergency_cardiology",
+    "congenital_cardiology",
+    "valvular_heart_disease",
+    "cardiomyopathy",
+    "hypertension",
+    "lipidology",
+    "general_medicine",
 ]
+
 SPECIALTY_SET = set(SPECIALTIES)
 
 # Variants the model emits → canonical specialty.
 SPECIALTY_SYNONYMS = {
-    "respiratory": "pulmonology", "respiratory_medicine": "pulmonology", "pulmonary": "pulmonology",
-    "renal": "nephrology", "cardiovascular": "cardiology", "cardiac": "cardiology",
-    "haematology": "hematology", "gi": "gastroenterology", "liver": "hepatology",
-    "infectious_diseases": "infectious_disease", "endocrine": "endocrinology",
-    "neuro": "neurology", "derm": "dermatology", "emergency": "emergency_medicine",
-    "er": "emergency_medicine", "ed": "emergency_medicine",
-    "internal_medicine": "general_medicine", "general": "general_medicine",
-}
+    "cardiac": "cardiology",
+    "cardiovascular": "cardiology",
+    "cv": "cardiology",
 
+    "ep": "electrophysiology",
+    "arrhythmia": "electrophysiology",
+
+    "interventional": "interventional_cardiology",
+    "cath_lab": "interventional_cardiology",
+
+    "hf": "heart_failure",
+    "heart_failure_medicine": "heart_failure",
+
+    "echo": "cardiac_imaging",
+    "echocardiography": "cardiac_imaging",
+    "cmr": "cardiac_imaging",
+    "cardiac_ct": "cardiac_imaging",
+
+    "preventive": "preventive_cardiology",
+
+    "vascular": "vascular_medicine",
+
+    "cts": "cardiothoracic_surgery",
+    "cardiac_surgery": "cardiothoracic_surgery",
+
+    "cardiac_emergency": "emergency_cardiology",
+
+    "congenital_hd": "congenital_cardiology",
+    "adult_congenital": "congenital_cardiology",
+
+    "valvular": "valvular_heart_disease",
+
+    "hcm": "cardiomyopathy",
+    "dcm": "cardiomyopathy",
+
+    "htn": "hypertension",
+
+    "lipids": "lipidology",
+
+    "internal_medicine": "general_medicine",
+    "general": "general_medicine",
+}
 # ── 4. Segmentation patterns ──────────────────────────────────────────────────
+
 SECTION_HEADER_PATTERN = re.compile(
-    r'^(Symptoms|Diagnosis|Treatment|Introduction|Pathophysiology)\s*$',
+    r'^(Symptoms|Signs|Diagnosis|Investigations|Treatment|Management|'
+    r'Introduction|Pathophysiology|Etiology|Complications|Prevention|'
+    r'Prognosis|Risk Factors|Classification)\s*$',
     re.IGNORECASE,
 )
+
 CONCEPT_HEADER_PATTERN = re.compile(
-    r'^(treatment|diagnosis|pathophysiology|etiology|clinical features|management|'
-    r'epidemiology|prognosis|pathogenesis|history|physical examination|complications|'
-    r'prevention|indications|contraindications)\b',
+    r'^(treatment|management|diagnosis|investigations|pathophysiology|'
+    r'etiology|clinical features|signs and symptoms|risk factors|'
+    r'epidemiology|prognosis|pathogenesis|history|physical examination|'
+    r'complications|prevention|indications|contraindications|'
+    r'classification|differential diagnosis|assessment|evaluation|'
+    r'monitoring|follow-up|medical therapy|drug therapy|'
+    r'interventional management|surgical management|'
+    r'echocardiography|electrocardiography|ecg findings|'
+    r'hemodynamics|cardiac imaging)\b',
     re.IGNORECASE,
 )
 
@@ -100,13 +269,13 @@ MAX_CHUNK_TOKENS = 650
 
 # ── 6. Extraction prompt ──────────────────────────────────────────────────────
 EXTRACTOR_ROLE = "clinical knowledge extraction engine"
-SOURCE_DESCRIPTION = "medical reference text"
-KNOWLEDGE_NOUN = "clinical knowledge"
-CONCEPT_EXAMPLES = "a disease, a drug/drug class, a diagnostic approach, a mechanism, a management strategy"
-TOPIC_EXAMPLE = "Diagnosis of pulmonary embolism"
-PROSE_NOUN = "clinical prose"
-EXPERT_NOUN = "a clinician"
-SKIP_EXAMPLES = '"rest", "exertion", "swimming", "history", "body position"'
+SOURCE_DESCRIPTION = "cardiology reference text"
+KNOWLEDGE_NOUN = "cardiovascular clinical knowledge"
+CONCEPT_EXAMPLES = "a cardiovascular disease, a cardiac drug/drug class, a diagnostic approach, a mechanism, a management strategy"
+TOPIC_EXAMPLE = "Diagnosis of acute coronary syndrome"
+PROSE_NOUN = "cardiology clinical prose"
+EXPERT_NOUN = "a cardiologist"
+SKIP_EXAMPLES = '"rest", "exercise", "walking", "history", "body position"'
 TARGET_ENTITIES_HINT = "~8–15"
 
 _ENTITY_TYPES_STR = ", ".join(ENTITY_TYPES)
@@ -115,11 +284,19 @@ _SPECIALTIES_STR = ", ".join(SPECIALTIES)
 
 RELATION_GUIDANCE = """    • disease/syndrome  manifests_as        symptom
     • risk_factor       increases_risk_of   disease        (or predisposes_to)
-    • cause             causes / leads_to    effect
-    • drug/intervention treats / used_for    disease/symptom (or alleviates/indicated_for)
-    • disease           diagnosed_by         test/procedure
-    • test/procedure    assesses / detects   disease/biomarker
-    • drug              contraindicated_with drug/condition"""
+    • disease           causes / leads_to   complication
+    • drug/intervention treats / used_for   disease/symptom (or alleviates/indicated_for)
+    • disease           diagnosed_by        test/procedure
+    • biomarker         indicates           disease
+    • test/procedure    assesses / detects  disease/finding
+    • drug              contraindicated_with drug/condition
+    • biomarker         indicates          disease
+    • test              assesses           anatomical_entity
+    • disease           predicts           outcome
+    • procedure         performed_for      disease
+    • disease           managed_with       drug/intervention
+    • risk_factor       increases_risk_of  disease
+    • disease           contraindicated_with procedure """
 
 SYSTEM_PROMPT = f"""You are a {EXTRACTOR_ROLE} for a graph-based reasoning system. You
 convert {SOURCE_DESCRIPTION} into STRICT JSON chunks that are HIGH-LEVEL,
@@ -165,6 +342,14 @@ ENTITIES (salient, canonical, precisely typed)
         - an acid–base/metabolic disturbance (e.g. metabolic acidosis) → metabolic_state
         - a physiological state (e.g. hypoxaemia, hypotension) → physiological_state
       Do NOT label findings, lab values, or metabolic states as "disease".
+      CARDIOLOGY-SPECIFIC TYPING RULES:
+        - ECG abnormalities (LBBB, RBBB, ST elevation, ST depression, T-wave inversion) → clinical_finding
+        - Echocardiographic abnormalities (reduced ejection fraction, wall motion abnormality, valve vegetation) → clinical_finding
+        - Anatomical abnormalities (left ventricular hypertrophy, left atrial enlargement) → clinical_finding
+        - Biomarkers (troponin, BNP, NT-proBNP, CK-MB) → biomarker
+        - Imaging technical concepts (voxel size, temporal resolution, spatial resolution) → clinical_process
+        - Procedures (PCI, CABG, TAVI, angiography) → procedure
+        - Devices (pacemaker, ICD, CRT) → device
 - Do NOT emit codes — the system assigns standard terminology codes downstream.
 
 RELATIONS (precise, directional, REFERENTIALLY CLEAN, with clinical qualifiers)
@@ -179,10 +364,20 @@ RELATIONS (precise, directional, REFERENTIALLY CLEAN, with clinical qualifiers)
 - Use `{RELATION_TYPE_FALLBACK}` ONLY when no specific relation fits.
 
 SUMMARY FIELDS (embedded into a vector DB — tight but meaningful)
-- `summary`: 1–2 sentences of the key facts. `clinical_significance`: 1 sentence on why it matters.
+- `summary`: 1–2 sentences of the key facts. `clinical_significance`: 1 sentence on why it matters - Preserve important clinical thresholds, percentages,
+  diagnostic cutoffs, severity grades, and risk score values
+  whenever present in the source .
 
 SELF-CHECK
 - Entities canonical + precisely typed (no finding/lab/metabolic mislabeled as disease)?
+- ECG abnormalities (LBBB, RBBB, ST elevation, ST depression, T-wave inversion) typed as clinical_finding?
+- Echocardiographic abnormalities (reduced ejection fraction, wall motion abnormality, valve vegetation) typed as clinical_finding?
+- Biomarkers (troponin, BNP, NT-proBNP, CK-MB) typed as biomarker?
+- Procedures (PCI, CABG, TAVI, angiography) typed as procedure?
+- Devices (pacemaker, ICD, CRT) typed as device?
+- Imaging technical concepts (voxel size, temporal resolution, spatial resolution) typed as clinical_process?
 - Relations id-resolvable, directional, with onset/qualifiers preserved?
+- Did I use a specific relation instead of "associated_with" whenever possible?
+- Are important thresholds, percentages, diagnostic cutoffs, and severity grades preserved?
 - specialties cover every relevant field from the content? JSON strictly valid?
 """

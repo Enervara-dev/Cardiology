@@ -1,5 +1,5 @@
 """
-Offline end-to-end smoke test for the GraphRAG pulmonology assistant.
+Offline end-to-end smoke test for the GraphRAG cardiology assistant.
 
 Runs WITHOUT network or paid calls: Pinecone, Neo4j, and Gemini are stubbed.
 It exercises every subsystem and asserts behavior:
@@ -132,7 +132,7 @@ def analysis(intent="symptom_query", *, needs_followup=False, relevance=95,
              risk="low", action="retrieve", symptoms=("cough",)):
     return {
         "domain": "health", "intent": intent, "risk_level": risk,
-        "pulmonology_relevance": relevance,
+        "cardiology_relevance": relevance,
         "medical_entities": {"symptoms": list(symptoms), "drugs": [], "conditions": []},
         "rewritten_query": "", "needs_followup": needs_followup,
         "followup_questions": (["q"] if needs_followup else []), "final_action": action,
@@ -169,24 +169,24 @@ def test_imports():
 def test_domain():
     R.section("2. Domain layer")
     from graphrag.domain import (
-        PINECONE_NAMESPACE, PULMONOLOGY_RELEVANCE_THRESHOLD,
+        PINECONE_NAMESPACE, CARDIOLOGY_RELEVANCE_THRESHOLD,
         GATEKEEPER_SYSTEM_PROMPT, compose_system_prompt, detect_red_flags,
     )
     from graphrag.domain.clinical_policy import (
         closure_directive, ASSESSMENT_READY_INSTRUCTION, NO_RETRIEVAL_CONCLUDE_INSTRUCTION,
         MAX_DIAGNOSTIC_TURNS,
     )
-    R.check("retrieval namespace = pulmonology_v1", PINECONE_NAMESPACE == "pulmonology_v1", PINECONE_NAMESPACE)
-    R.check("scope threshold = 75", PULMONOLOGY_RELEVANCE_THRESHOLD == 75)
+    R.check("retrieval namespace = cardiology_v1", PINECONE_NAMESPACE == "cardiology_v1", PINECONE_NAMESPACE)
+    R.check("scope threshold = 75", CARDIOLOGY_RELEVANCE_THRESHOLD == 75)
     R.check("max diagnostic turns = 2", MAX_DIAGNOSTIC_TURNS == 2)
     R.check("gatekeeper prompt has relevance rubric + red flags + terminal state",
             all(s in GATEKEEPER_SYSTEM_PROMPT for s in
-                ("pulmonology_relevance", "RESPIRATORY / CARDIOPULMONARY RED FLAGS", "assessment_ready")))
+                ("cardiology_relevance", "CARDIOVASCULAR / CARDIOPULMONARY RED FLAGS", "assessment_ready")))
     crit = compose_system_prompt(query_type="symptom_query", risk_level="critical", has_name=False)
     R.check("critical answer prompt = structured emergency",
             "EMERGENCY RESPONSE STRUCTURE" in crit and "POSSIBLE SERIOUS CAUSES" in crit)
     pulm = compose_system_prompt(query_type="symptom_query", risk_level="none", has_name=False)
-    R.check("answer prompt is pulmonology-tuned", "pulmonology" in pulm.lower())
+    R.check("answer prompt is cardiology-tuned", "cardiology" in pulm.lower())
     # red flag detection
     R.check("red flag: coughing up blood", detect_red_flags("I am coughing up blood") == ["haemoptysis"])
     R.check("red flag: NOT tripped by mild 'cant breathe properly'",
@@ -209,7 +209,7 @@ def test_memory():
     from Memory_Layer.session_memory.state_extractor import extract_entities
 
     raw = extract_entities("chest pain and wheezing, worse in the morning, coughing up blood")
-    R.check("respiratory symptom extraction", {"chest_pain", "wheezing", "haemoptysis"} <= set(raw.symptoms), str(raw.symptoms))
+    R.check("cardiovascular symptom extraction", {"chest_pain", "wheezing", "haemoptysis"} <= set(raw.symptoms), str(raw.symptoms))
     R.check("trigger extraction", "morning" in raw.triggers, str(raw.triggers))
 
     # symptom-weighted risk in the live path
@@ -437,7 +437,7 @@ def test_api_wiring():
 
 def main() -> None:
     print("=" * 64)
-    print("  OFFLINE SMOKE TEST — GraphRAG pulmonology assistant")
+    print("  OFFLINE SMOKE TEST — GraphRAG cardiology assistant")
     print("  (Pinecone / Neo4j / Gemini stubbed — no network, no cost)")
     print("=" * 64)
     test_imports()

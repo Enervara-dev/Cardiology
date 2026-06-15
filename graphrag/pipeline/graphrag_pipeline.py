@@ -6,7 +6,7 @@ from graphrag.domain import (
     EMERGENCY_MESSAGE,
     MAX_FOLLOWUP_QUESTIONS,
     OUT_OF_SCOPE_MESSAGE,
-    PULMONOLOGY_RELEVANCE_THRESHOLD,
+    CARDIOLOGY_RELEVANCE_THRESHOLD,
     REFUSAL_MESSAGE,
     detect_red_flags,
 )
@@ -183,22 +183,22 @@ class GraphRAGPipeline:
                 logger.info("🚨 Gatekeeper flagged emergency — escalating to emergency response.")
                 emergency = True
 
-            # ── Pulmonology scope gate ────────────────────────────────────
+            # ── Cardiology scope gate ─────────────────────────────────────
             # Restrict medical-but-out-of-specialty queries. Greetings,
             # conversational follow-ups, and emergencies are exempt (the latter
             # must always be answered).
             gk_intent = analysis.get("intent")
-            relevance = analysis.get("pulmonology_relevance")
+            relevance = analysis.get("cardiology_relevance")
             if (
                 not emergency
                 and isinstance(relevance, (int, float))
-                and relevance < PULMONOLOGY_RELEVANCE_THRESHOLD
+                and relevance < CARDIOLOGY_RELEVANCE_THRESHOLD
                 and gk_intent not in ("greeting", "followup_query", "emergency")
                 and final_action != "route_to_followup"
             ):
                 logger.info(
-                    "⛔ Out of pulmonology scope (relevance=%s < %s) — restricting.",
-                    relevance, PULMONOLOGY_RELEVANCE_THRESHOLD,
+                    "⛔ Out of cardiology scope (relevance=%s < %s) — restricting.",
+                    relevance, CARDIOLOGY_RELEVANCE_THRESHOLD,
                 )
                 msg = OUT_OF_SCOPE_MESSAGE
                 print(f"\n{msg}\n")
